@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carnet de voyage</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-phase="avant">
+  <div class="page">
+    <header class="top">
+      <div>
+        <p class="eyebrow">Carnet de voyage</p>
+        <h1 id="trip-title">Nouveau voyage</h1>
+        <p id="trip-subtitle" class="subtitle">Destination et dates à préciser</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" id="export-btn" class="btn btn-quiet">Télécharger une copie</button>
+        <label class="btn btn-quiet file-btn">
+          Importer une copie
+          <input type="file" id="import-file" accept="application/json,.json">
+        </label>
+      </div>
+    </header>
+
+    <nav class="phases" aria-label="Parties du voyage">
+      <button type="button" class="phase is-active" data-phase="avant" aria-pressed="true">
+        <span class="phase-index">01</span>
+        <span>
+          <strong>Avant</strong>
+          <small>Préparer le départ</small>
+        </span>
+      </button>
+      <button type="button" class="phase" data-phase="pendant" aria-pressed="false">
+        <span class="phase-index">02</span>
+        <span>
+          <strong>Pendant</strong>
+          <small>Suivre le voyage</small>
+        </span>
+      </button>
+      <button type="button" class="phase" data-phase="apres" aria-pressed="false">
+        <span class="phase-index">03</span>
+        <span>
+          <strong>Après</strong>
+          <small>Garder les souvenirs</small>
+        </span>
+      </button>
+    </nav>
+
+    <section id="summary" class="summary" aria-live="polite"></section>
+
+    <main>
+      <section id="panel-avant" class="panel" data-panel="avant">
+        <div class="grid">
+          <form id="trip-form" class="card">
+            <h2>Fiche du voyage</h2>
+            <p class="lead">Le cadre : où, quand, avec qui, et pour quel budget.</p>
+            <label>Nom du voyage<input name="title" data-key="title" autocomplete="off" placeholder="Lisbonne en juin"></label>
+            <label>Destination<input name="destination" data-key="destination" autocomplete="off" placeholder="Lisbonne, Portugal"></label>
+            <div class="split">
+              <label>Départ<input type="date" name="start" data-key="start"></label>
+              <label>Retour<input type="date" name="end" data-key="end"></label>
+            </div>
+            <div class="split">
+              <label>Voyageurs<input name="travelers" data-key="travelers" autocomplete="off" placeholder="2"></label>
+              <label>Budget prévu (€)<input name="budget" data-key="budget" inputmode="decimal" placeholder="1200"></label>
+            </div>
+            <label>Notes de préparation<textarea name="prepNotes" data-key="prepNotes" rows="4" placeholder="Contraintes, envies, choses à ne pas oublier."></textarea></label>
+          </form>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Liste de préparation</h2>
+              <button type="button" class="btn btn-text" data-action="seed" data-phase="avant">Ajouter la liste type</button>
+            </div>
+            <ul id="tasks-avant" class="list"></ul>
+            <form class="adder" data-list="tasks" data-phase="avant">
+              <input name="label" placeholder="Ajouter un point" autocomplete="off" required>
+              <button type="submit" class="btn">Ajouter</button>
+            </form>
+          </section>
+        </div>
+
+        <section class="card">
+          <h2>Réservations</h2>
+          <p class="lead">Transports, logements et activités déjà posés.</p>
+          <ul id="bookings" class="list"></ul>
+          <form id="booking-form" class="adder adder-wide">
+            <select name="type" aria-label="Type de réservation">
+              <option>Transport</option>
+              <option>Logement</option>
+              <option>Activité</option>
+              <option>Autre</option>
+            </select>
+            <input name="name" placeholder="Nom" autocomplete="off" required>
+            <input type="date" name="date" aria-label="Date">
+            <input name="reference" placeholder="Référence" autocomplete="off">
+            <input name="amount" inputmode="decimal" placeholder="Montant €" aria-label="Montant en euros">
+            <button type="submit" class="btn">Ajouter</button>
+          </form>
+        </section>
+      </section>
+
+      <section id="panel-pendant" class="panel" data-panel="pendant" hidden>
+        <div class="grid">
+          <section class="card">
+            <h2>Journées</h2>
+            <p class="lead">Le programme et ce qui s’est vraiment passé.</p>
+            <ul id="days" class="list"></ul>
+            <form id="day-form" class="stack-form">
+              <div class="split">
+                <label>Date<input type="date" name="date" required></label>
+                <label>Lieu<input name="place" autocomplete="off" placeholder="Alfama"></label>
+              </div>
+              <label>Programme<textarea name="plan" rows="2" placeholder="Matin au marché, après-midi au château."></textarea></label>
+              <label>Journal<textarea name="journal" rows="3" placeholder="Ce qu’on a aimé, un imprévu, une adresse."></textarea></label>
+              <button type="submit" class="btn">Enregistrer la journée</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Sur place</h2>
+              <button type="button" class="btn btn-text" data-action="seed" data-phase="pendant">Ajouter la liste type</button>
+            </div>
+            <ul id="tasks-pendant" class="list"></ul>
+            <form class="adder" data-list="tasks" data-phase="pendant">
+              <input name="label" placeholder="Ajouter un point" autocomplete="off" required>
+              <button type="submit" class="btn">Ajouter</button>
+            </form>
+            <h3>Contacts utiles</h3>
+            <ul id="contacts" class="list"></ul>
+            <form id="contact-form" class="adder">
+              <input name="name" placeholder="Nom" autocomplete="off" required>
+              <input name="role" placeholder="Rôle" autocomplete="off">
+              <input name="phone" placeholder="Téléphone" autocomplete="off">
+              <button type="submit" class="btn">Ajouter</button>
+            </form>
+          </section>
+        </div>
+
+        <section class="card">
+          <h2>Dépenses</h2>
+          <p class="lead">Ce qui sort du porte-monnaie pendant le voyage.</p>
+          <ul id="expenses" class="list"></ul>
+          <form id="expense-form" class="adder adder-wide">
+            <input type="date" name="date" aria-label="Date de la dépense">
+            <input name="label" placeholder="Libellé" autocomplete="off" required>
+            <select name="category" aria-label="Catégorie">
+              <option>Repas</option>
+              <option>Transport</option>
+              <option>Logement</option>
+              <option>Visite</option>
+              <option>Autre</option>
+            </select>
+            <input name="amount" inputmode="decimal" placeholder="Montant €" aria-label="Montant en euros" required>
+            <button type="submit" class="btn">Ajouter</button>
+          </form>
+        </section>
+      </section>
+
+      <section id="panel-apres" class="panel" data-panel="apres" hidden>
+        <div class="grid">
+          <section class="card">
+            <h2>Souvenirs</h2>
+            <p class="lead">Les moments à relire. Les photos restent sur le téléphone : notez ici où les retrouver.</p>
+            <ul id="memories" class="list"></ul>
+            <form id="memory-form" class="stack-form">
+              <label>Titre<input name="title" autocomplete="off" placeholder="Le tramway au soleil" required></label>
+              <div class="split">
+                <label>Date<input type="date" name="date"></label>
+                <label>Lieu<input name="place" autocomplete="off" placeholder="Miradouro da Senhora do Monte"></label>
+              </div>
+              <label>Récit<textarea name="text" rows="4" placeholder="Ce qu’il faut se rappeler." required></textarea></label>
+              <button type="submit" class="btn">Garder ce souvenir</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Clôturer le voyage</h2>
+              <button type="button" class="btn btn-text" data-action="seed" data-phase="apres">Ajouter la liste type</button>
+            </div>
+            <ul id="tasks-apres" class="list"></ul>
+            <form class="adder" data-list="tasks" data-phase="apres">
+              <input name="label" placeholder="Ajouter un point" autocomplete="off" required>
+              <button type="submit" class="btn">Ajouter</button>
+            </form>
+            <form id="replay-form">
+              <label>Ce qu’on referait<textarea name="replayNotes" data-key="replayNotes" rows="5" placeholder="Une adresse, un rythme, une erreur à ne pas répéter."></textarea></label>
+            </form>
+            <div id="bilan" class="bilan"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>Les données restent dans ce navigateur. Téléchargez une copie pour les conserver à part.</p>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
