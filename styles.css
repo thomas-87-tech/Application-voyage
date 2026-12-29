@@ -269,3 +269,9 @@ input:focus, select:focus, textarea:focus {
   .header-actions { justify-content: flex-start; }
   .phase { width: 100%; }
 }
+
+#map { height: 420px; margin: 12px 0; border-radius: 12px; border: 1px solid var(--line); z-index: 0; }
+.pin span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; padding: 4px 9px; border-radius: 99px; background: var(--accent); color: #fff; border: 2px solid #fff; font-weight: 700; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.place-actions, .row-actions { display: flex; gap: 10px; align-items: center; }
+.place-actions input { width: 72px; margin: 0; padding: 6px 8px; }
+.result { display: block; text-align: left; padding: 6px 0; color: var(--accent); }

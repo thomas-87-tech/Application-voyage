@@ -26,6 +26,7 @@ const SUGGESTED = {
 };
 
 const state = load();
+let editingExpense = null;
 
 document.querySelectorAll(".phase").forEach((button) => {
   button.addEventListener("click", () => setPhase(button.dataset.phase));
@@ -80,17 +81,41 @@ document.getElementById("day-form").addEventListener("submit", (event) => {
 document.getElementById("expense-form").addEventListener("submit", (event) => {
   event.preventDefault();
   const form = event.currentTarget;
-  state.expenses.push({
-    id: uid(),
+  const expense = {
+    id: editingExpense || uid(),
     date: form.date.value,
     label: form.label.value.trim(),
     category: form.category.value,
     amount: form.amount.value.trim()
-  });
-  form.reset();
+  };
+  const index = state.expenses.findIndex((item) => item.id === expense.id);
+  if (index >= 0) state.expenses[index] = expense;
+  else state.expenses.push(expense);
+  cancelEdit();
   persist();
   render();
 });
+
+document.getElementById("expense-cancel").addEventListener("click", cancelEdit);
+
+function editExpense(id) {
+  const item = state.expenses.find((expense) => expense.id === id);
+  if (!item) return;
+  const form = document.getElementById("expense-form");
+  editingExpense = id;
+  ["date", "label", "category", "amount"].forEach((key) => { form[key].value = item[key]; });
+  form.querySelector("[type='submit']").textContent = "Enregistrer";
+  document.getElementById("expense-cancel").hidden = false;
+  form.label.focus();
+}
+
+function cancelEdit() {
+  const form = document.getElementById("expense-form");
+  editingExpense = null;
+  form.reset();
+  form.querySelector("[type='submit']").textContent = "Ajouter";
+  document.getElementById("expense-cancel").hidden = true;
+}
 
 document.getElementById("contact-form").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -127,11 +152,17 @@ document.body.addEventListener("click", (event) => {
     addSuggested(seed.dataset.phase);
     return;
   }
+  const edit = event.target.closest("[data-action='edit-expense']");
+  if (edit) {
+    editExpense(edit.dataset.id);
+    return;
+  }
   const remove = event.target.closest("[data-action='delete']");
   if (!remove) return;
   const list = state[remove.dataset.list];
   const index = list.findIndex((item) => item.id === remove.dataset.id);
   if (index >= 0) list.splice(index, 1);
+  if (remove.dataset.id === editingExpense) cancelEdit();
   persist();
   render();
 });
@@ -164,6 +195,7 @@ document.getElementById("import-file").addEventListener("change", async (event) 
       throw new Error("format");
     }
     if (!window.confirm("Remplacer le carnet actuel par cette copie ?")) return;
+    cancelEdit();
     Object.assign(state, emptyState(), data);
     state.trip = { ...emptyState().trip, ...data.trip };
     persist();
@@ -187,6 +219,7 @@ function onTripInput(event) {
   renderHeader();
   renderSummary();
   renderBilan();
+  window.renderPlaces?.();
 }
 
 function addSuggested(phase) {
@@ -224,6 +257,7 @@ function render() {
   renderContacts();
   renderMemories();
   renderBilan();
+  window.renderPlaces?.();
 }
 
 function renderHeader() {
@@ -302,7 +336,10 @@ function renderExpenses() {
           <div class="item-title">${esc(item.label)}</div>
           <p>${[formatDate(item.date), item.category, formatMoney(numberValue(item.amount))].filter(Boolean).map(esc).join(" · ")}</p>
         </div>
-        ${removeButton("expenses", item.id)}
+        <div class="row-actions">
+          <button type="button" class="ghost" data-action="edit-expense" data-id="${esc(item.id)}">Modifier</button>
+          ${removeButton("expenses", item.id)}
+        </div>
       </li>
     `).join("")
     : `<li class="empty">Aucune dépense notée.</li>`;
@@ -380,7 +417,9 @@ function formatMoney(value) {
 }
 
 function numberValue(raw) {
-  const value = Number(String(raw ?? "").replace(",", ".").replace(/[^\d.-]/g, ""));
+  let text = String(raw ?? "");
+  if (text.includes(",")) text = text.replace(/\./g, "");
+  const value = Number(text.replace(",", ".").replace(/[^\d.-]/g, ""));
   return Number.isFinite(value) ? value : 0;
 }
 
@@ -410,7 +449,8 @@ function load() {
       days: Array.isArray(saved.days) ? saved.days : [],
       expenses: Array.isArray(saved.expenses) ? saved.expenses : [],
       memories: Array.isArray(saved.memories) ? saved.memories : [],
-      contacts: Array.isArray(saved.contacts) ? saved.contacts : []
+      contacts: Array.isArray(saved.contacts) ? saved.contacts : [],
+      places: Array.isArray(saved.places) ? saved.places : []
     };
   } catch {
     return blank;
@@ -435,7 +475,8 @@ function emptyState() {
     days: [],
     expenses: [],
     memories: [],
-    contacts: []
+    contacts: [],
+    places: []
   };
 }
 

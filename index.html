@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Carnet de voyage</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body data-phase="avant">
@@ -82,6 +84,22 @@
         </div>
 
         <section class="card">
+          <div class="card-head">
+            <h2>Carte des étapes</h2>
+            <strong id="nights-total"></strong>
+          </div>
+          <p class="lead">Cherchez un lieu ou cliquez sur la carte. Les repères se déplacent à la souris.</p>
+          <form id="place-search" class="adder">
+            <input name="q" type="search" placeholder="Ville, monument, adresse" aria-label="Chercher un lieu" required>
+            <button type="submit" class="btn">Chercher</button>
+          </form>
+          <p id="place-status" class="empty" aria-live="polite"></p>
+          <div id="place-results"></div>
+          <div id="map"></div>
+          <ul id="places" class="list"></ul>
+        </section>
+
+        <section class="card">
           <h2>Réservations</h2>
           <p class="lead">Transports, logements et activités déjà posés.</p>
           <ul id="bookings" class="list"></ul>
@@ -143,6 +161,11 @@
           <h2>Dépenses</h2>
           <p class="lead">Ce qui sort du porte-monnaie pendant le voyage.</p>
           <ul id="expenses" class="list"></ul>
+          <label class="btn btn-quiet file-btn">
+            Lire un ticket en photo
+            <input type="file" id="receipt-file" accept="image/*">
+          </label>
+          <p id="receipt-status" class="empty" aria-live="polite"></p>
           <form id="expense-form" class="adder adder-wide">
             <input type="date" name="date" aria-label="Date de la dépense">
             <input name="label" placeholder="Libellé" autocomplete="off" required>
@@ -155,6 +178,7 @@
             </select>
             <input name="amount" inputmode="decimal" placeholder="Montant €" aria-label="Montant en euros" required>
             <button type="submit" class="btn">Ajouter</button>
+            <button type="button" id="expense-cancel" class="ghost" hidden>Annuler</button>
           </form>
         </section>
       </section>
@@ -199,6 +223,11 @@
       <p>Les données restent dans ce navigateur. Téléchargez une copie pour les conserver à part.</p>
     </footer>
   </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js"></script>
   <script src="app.js"></script>
+  <script src="places.js"></script>
+  <script src="receipt.js"></script>
 </body>
 </html>
